@@ -1,0 +1,111 @@
+package com.example.PetParadise.service;
+
+import com.example.PetParadise.entity.Animal;
+import com.example.PetParadise.enums.AnimalStatus;
+import com.example.PetParadise.exception.ConflictException;
+import com.example.PetParadise.exception.ResourceNotFoundException;
+import com.example.PetParadise.repository.AnimalRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AnimalService {
+
+    @Autowired
+    private AnimalRepository animalRepository;
+
+    @Autowired
+    private AuditLogService auditLogService;
+
+    public Page<Animal> getAllAnimals(Pageable pageable) {
+        return animalRepository.findAll(pageable);
+    }
+
+    public Animal getAnimalById(Long id) {
+        return animalRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Animal not found!"));
+    }
+
+    public Animal createAnimal(Animal animal) {
+        Animal saved = animalRepository.save(animal);
+
+        auditLogService.log(
+                "CREATE",
+                "ANIMAL",
+                saved.getId()
+        );
+
+        return saved;
+    }
+
+    public Animal updateAnimal(Long id, Animal updatedAnimal) {
+
+        Animal animal = animalRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Animal not found!"));
+
+        if (animal.getStatus() != AnimalStatus.AVAILABLE) {
+            throw new ConflictException("Cannot edit the animal information as the animal has already been adopted");
+        }
+
+        animal.setAnimalName(updatedAnimal.getAnimalName());
+        animal.setAge(updatedAnimal.getAge());
+        animal.setGender(updatedAnimal.getGender());
+        animal.setBreed(updatedAnimal.getBreed());
+        animal.setSpecies(updatedAnimal.getSpecies());
+        animal.setAdoption(updatedAnimal.getAdoption());
+        animal.setCuddly(updatedAnimal.isCuddly());
+        animal.setEnergyLevel(updatedAnimal.getEnergyLevel());
+        animal.setFriendly(updatedAnimal.isFriendly());
+        animal.setGoodWithKids(updatedAnimal.isGoodWithKids());
+        animal.setRequiresYard(updatedAnimal.isRequiresYard());
+
+    Animal saved = animalRepository.save(animal);
+
+    auditLogService.log(
+            "UPDATE",
+            "ANIMAL",
+            saved.getId()
+    );
+
+        return saved;
+    }
+
+    @Transactional
+    public Animal markAsAdopted(Long id) {
+        Animal animal = animalRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Animal not found!"));
+
+        animal.setStatus(AnimalStatus.ADOPTED);
+
+        Animal saved = animalRepository.save(animal);
+
+        auditLogService.log(
+                "MARK_AS_ADOPTED",
+                "ANIMAL",
+                saved.getId()
+        );
+
+        return saved;
+}
+
+@Transactional
+public void deleteAnimal(Long id) {
+
+        Animal animal = animalRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Animal not found!"));
+
+        if (animal.getStatus() == AnimalStatus.ADOPTED) {
+            throw new ConflictException("Cannot delete an adopted animal");
+        }
+
+        animal.setStatus(AnimalStatus.DELETED);
+        animalRepository.save(animal);
+
+        auditLogService.log(
+                "DELETE",
+                "ANIMAL",
+                animal.getId()
+        );
+    }
+}
+
+
