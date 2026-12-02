@@ -28,7 +28,7 @@ public class AppointmentService {
     }
 
     public List<Appointment> getAppointmentsForCustomer(Long customerId) {
-        return appointmentRepository.findByCustomerIdAndDeletedAtIsNull(customerId);
+        return appointmentRepository.findByCustomer_IdAndDeletedAtIsNull(customerId);
     }
 
     public Appointment getAppointmentById(Long id) {

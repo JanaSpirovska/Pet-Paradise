@@ -9,5 +9,5 @@ import java.util.List;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     Page<Appointment> findByDeletedAtIsNull(Pageable pageable);
-    List<Appointment> findByCustomerIdAndDeletedAtIsNull(Long customerId);
+    List<Appointment> findByCustomer_IdAndDeletedAtIsNull(Long customerId);
 }
