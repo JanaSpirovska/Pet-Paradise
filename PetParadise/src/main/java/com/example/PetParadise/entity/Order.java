@@ -1,6 +1,7 @@
 package com.example.PetParadise.entity;
 
 import com.example.PetParadise.enums.ShippingStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
@@ -29,6 +30,7 @@ public class Order {
     @JoinColumn(name = "product_id")
     private Product product;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "order")
     private List<OrderItem> orderItems;
 

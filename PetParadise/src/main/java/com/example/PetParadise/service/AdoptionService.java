@@ -1,13 +1,12 @@
 package com.example.PetParadise.service;
 
-import com.example.PetParadise.entity.Adoption;
 import com.example.PetParadise.entity.Animal;
 import com.example.PetParadise.entity.Customer;
-import com.example.PetParadise.repository.AdoptionRepository;
+import com.example.PetParadise.enums.ActivityLevel;
+import com.example.PetParadise.enums.AnimalStatus;
+import com.example.PetParadise.enums.EnergyLevel;
 import com.example.PetParadise.repository.AnimalRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,21 +19,23 @@ public class AdoptionService {
     private AnimalRepository animalRepository;
 
     public List<Animal> findMatchesForCustomer(Customer profile) {
-        // Fetch only available pets from the database
-        List<Animal> availablePets = AnimalRepository.findByStatus("AVAILABLE");
+        List<Animal> availablePets = animalRepository.findByAnimalStatus(AnimalStatus.AVAILABLE);
 
         return availablePets.stream()
-                .filter(animal -> animal.getSpecies().equalsIgnoreCase(String.valueOf(profile.getPreferredSpecies())))
+                .filter(animal -> profile.getPreferredSpecies() == null
+                        || animal.getSpecies().equalsIgnoreCase(profile.getPreferredSpecies().name()))
                 .filter(animal -> !animal.isRequiresYard() || profile.doTheyHaveAYard())
-                .filter(animal -> !animal.isGoodWithKids() || profile.doTheyHaveKids())
-                .filter(animal -> matchLifestyle(String.valueOf(animal.getEnergyLevel()), String.valueOf(profile.getActivityLevel())))
+                .filter(animal -> !profile.doTheyHaveKids() || animal.isGoodWithKids())
+                .filter(animal -> matchLifestyle(animal.getEnergyLevel(), profile.getActivityLevel()))
                 .collect(Collectors.toList());
     }
 
-    private boolean matchLifestyle(String energy, String lifestyle) {
-        if ("HIGH".equals(energy) && !"ACTIVE".equals(lifestyle)) return false;
-        if ("LOW".equals(energy) && !"CALM".equals(lifestyle)) return false;
+    private boolean matchLifestyle(EnergyLevel energy, ActivityLevel lifestyle) {
+        if (energy == null || lifestyle == null) return true;
+        if (energy == EnergyLevel.HIGH && lifestyle != ActivityLevel.HIGH) return false;
+        if (energy == EnergyLevel.LOW && lifestyle != ActivityLevel.LOW) return false;
         return true;
     }
 }
+
 

@@ -2,18 +2,19 @@ package com.example.PetParadise.entity;
 
 import com.example.PetParadise.enums.ActivityLevel;
 import com.example.PetParadise.enums.PreferredSpecies;
+import com.example.PetParadise.enums.Role;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
 public class Customer {
-    @Setter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -25,10 +26,16 @@ public class Customer {
     @Email(message = "Please enter a valid email address for the customer!")
     private String email;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    private Role role = Role.ADOPTER;
+
     @NotNull(message = "This customer information must not be null!")
     private boolean hasYard;
 
-    @NotBlank(message = "This customer information must not be blank!")
+    @NotNull(message = "This customer information must not be null!")
     @Enumerated(EnumType.STRING)
     private ActivityLevel activityLevel = ActivityLevel.MEDIUM;
 
@@ -41,12 +48,13 @@ public class Customer {
 
     private LocalDateTime deletedAt;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "customer")
     private List<Appointment> appointments;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "customer")
     private List<Order> orders;
-
 
     public Customer() {
     }
@@ -73,6 +81,22 @@ public class Customer {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 
     public boolean doTheyHaveAYard() {
