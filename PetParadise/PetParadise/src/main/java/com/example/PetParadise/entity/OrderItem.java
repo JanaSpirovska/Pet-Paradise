@@ -1,6 +1,7 @@
 package com.example.PetParadise.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore
+// Added JsonIgnore
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
