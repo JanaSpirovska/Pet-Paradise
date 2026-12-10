@@ -60,7 +60,12 @@ public class AnimalService {
         animal.setGoodWithKids(updatedAnimal.isGoodWithKids());
         animal.setRequiresYard(updatedAnimal.isRequiresYard());
 
-    Animal saved = animalRepository.save(animal);
+        if (updatedAnimal.getStatus() != null) {
+            animal.setStatus(updatedAnimal.getStatus());
+        }
+
+
+        Animal saved = animalRepository.save(animal);
 
     auditLogService.log(
             "UPDATE",
@@ -107,5 +112,3 @@ public void deleteAnimal(Long id) {
         );
     }
 }
-
-
