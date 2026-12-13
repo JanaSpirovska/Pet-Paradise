@@ -11,20 +11,20 @@ A Spring Boot REST API powering **PetParadise**, a full-stack pet adoption, vete
 ## Key Features
 
 - **JWT Authentication & Role-Based Access Control (RBAC):**
-  - Stateless authentication via `/api/auth/register` and `/api/auth/login` issuing `Bearer` JWT tokens.
-  - Distinct **`ADOPTER`** and **`STAFF`** roles enforced across endpoints.
+    - Stateless authentication via `/api/auth/register` and `/api/auth/login` issuing `Bearer` JWT tokens.
+    - Distinct **`ADOPTER`** and **`STAFF`** roles enforced across endpoints.
 - **Pet Catalog & Adoption Management (`/animals` & `/api/adoptions`):**
-  - Paginated animal browsing (`GET /animals/animals`), profile lookups (`GET /animals/{id}`), staff pet creation (`POST /animals/animals`), status updates (`PUT /animals/{id}`), and soft deletion (`DELETE /animals/{id}`).
-  - **Lifestyle Pet Matcher (`POST /api/adoptions/matches`):** Matches adopters with compatible pets based on housing (`hasYard`), family (`hasKids`), activity level (`LOW` / `MEDIUM` / `HIGH`), and preferred species.
+    - Paginated animal browsing (`GET /animals/animals`), profile lookups (`GET /animals/{id}`), staff pet creation (`POST /animals/animals`), status updates (`PUT /animals/{id}`), and soft deletion (`DELETE /animals/{id}`).
+    - **Lifestyle Pet Matcher (`POST /api/adoptions/matches`):** Matches adopters with compatible pets based on housing (`hasYard`), family (`hasKids`), activity level (`LOW` / `MEDIUM` / `HIGH`), and preferred species.
 - **Conflict-Free Appointment Calendar (`/appointments`):**
-  - Supports `VET` (45-minute) and `GROOMING` (90-minute) appointments with server-side interval overlap validation (`409 Conflict` on double-booked slots).
-  - Full scheduling lifecycle: create, reschedule/drag-and-drop updates, and cancellation.
+    - Supports `VET` (45-minute) and `GROOMING` (90-minute) appointments with server-side interval overlap validation (`409 Conflict` on double-booked slots).
+    - Full scheduling lifecycle: create, reschedule/drag-and-drop updates, and cancellation.
 - **Pet Supply Store & Order Processing (`/products` & `/orders`):**
-  - Inventory management (`GET /products/products`, `POST /products/products`, `PUT /products/{id}`) with automatic stock tracking.
-  - Transactional customer checkout (`POST /orders?customerId={id}`), customer order history (`GET /orders/customer/{customerId}`), and staff shipping status updates (`PUT /orders/{id}/ship`).
+    - Inventory management (`GET /products/products`, `POST /products/products`, `PUT /products/{id}`) with automatic stock tracking.
+    - Transactional customer checkout (`POST /orders?customerId={id}`), customer order history (`GET /orders/customer/{customerId}`), and staff shipping status updates (`PUT /orders/{id}/ship`).
 - **Audit Logging & Global Exception Handling:**
-  - Tracks create, update, adoption, purchase, shipping, and delete actions via `AuditLogService`.
-  - Standardized JSON error responses (`400 Bad Request`, `401/403 Unauthorized/Forbidden`, `404 Not Found`, `409 Conflict`).
+    - Tracks create, update, adoption, purchase, shipping, and delete actions via `AuditLogService`.
+    - Standardized JSON error responses (`400 Bad Request`, `401/403 Unauthorized/Forbidden`, `404 Not Found`, `409 Conflict`).
 
 ---
 
@@ -91,3 +91,16 @@ FRONTEND_URL=http://localhost:4200
 ./mvnw spring-boot:run
 ```
 The API will start on `http://localhost:8080`, with Swagger UI available at `http://localhost:8080/swagger-ui/index.html`.
+
+## Render Production Database
+
+The default configuration uses an in-memory H2 database for local development. It is not persistent and should not be used for production orders. Create a PostgreSQL database on Render, then configure the backend web service with:
+
+- `SPRING_PROFILES_ACTIVE=prod`
+- `SPRING_DATASOURCE_URL=jdbc:postgresql://<host>:5432/<database>`
+- `SPRING_DATASOURCE_USERNAME=<database-user>`
+- `SPRING_DATASOURCE_PASSWORD=<database-password>`
+
+Use the host, database name, username, and password from the Render PostgreSQL connection details. The production profile disables `data.sql` seeding and uses Hibernate `update` rather than recreating the schema, so existing production records are retained across restarts. This does not migrate past orders from an in-memory H2 database; those records cannot be recovered if that database has already restarted.
+
+After redeploying, verify checkout and then call `GET /orders/customer/{customerId}?page=0&size=20` with a valid bearer token. A successful response is a Spring page whose `content` array contains the customer's orders.

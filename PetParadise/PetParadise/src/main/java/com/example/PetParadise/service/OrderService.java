@@ -146,6 +146,6 @@ public class OrderService {
 
     // Fetch orders by customer
     public Page<Order> getOrdersByCustomer(Long customerId, Pageable pageable) {
-        return orderRepository.findByCustomerIdAndDeletedAtIsNull(customerId, pageable);
+        return orderRepository.findByCustomer_IdAndDeletedAtIsNull(customerId, pageable);
     }
 }

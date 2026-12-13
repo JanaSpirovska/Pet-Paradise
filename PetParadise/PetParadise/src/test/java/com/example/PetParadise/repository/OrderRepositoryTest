@@ -1,0 +1,48 @@
+package com.example.PetParadise.repository;
+
+import com.example.PetParadise.entity.Customer;
+import com.example.PetParadise.entity.Order;
+import com.example.PetParadise.enums.ActivityLevel;
+import com.example.PetParadise.enums.PreferredSpecies;
+import com.example.PetParadise.enums.Role;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.data.domain.PageRequest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@DataJpaTest(properties = "spring.sql.init.mode=never")
+class OrderRepositoryTest {
+
+    @Autowired
+    private OrderRepository orderRepository;
+
+    @Autowired
+    private CustomerRepository customerRepository;
+
+    @Test
+    void findsOrdersUsingRelatedCustomerId() {
+        Customer customer = new Customer();
+        customer.setName("Order Test Customer");
+        customer.setEmail("order-test@example.com");
+        customer.setPassword("test-password");
+        customer.setRole(Role.ADOPTER);
+        customer.setHasYard(false);
+        customer.setActivityLevel(ActivityLevel.MEDIUM);
+        customer.setHasKids(false);
+        customer.setPreferredSpecies(PreferredSpecies.DOG);
+        customer = customerRepository.saveAndFlush(customer);
+
+        Order order = new Order();
+        order.setCustomer(customer);
+        order.setOrderDate(java.time.LocalDateTime.now());
+        orderRepository.saveAndFlush(order);
+
+        assertThat(orderRepository
+                .findByCustomer_IdAndDeletedAtIsNull(customer.getId(), PageRequest.of(0, 20))
+                .getContent())
+                .extracting(Order::getId)
+                .containsExactly(order.getId());
+    }
+}
