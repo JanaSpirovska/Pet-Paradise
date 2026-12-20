@@ -59,7 +59,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         try {
             Claims claims = jwtUtil.parseToken(authHeader.substring(7));
-            // Safely convert Integer or Long claim to Long
             Number rawId = claims.get("customerId", Number.class);
             Long customerId = rawId != null ? rawId.longValue() : null;
 
@@ -74,7 +73,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         // Enforce STAFF-only endpoints
         String role = (String) request.getAttribute("role");
-        if ((path.startsWith("/report") || path.startsWith("/api/audit")) && !"STAFF".equals(role)) {
+        String method = request.getMethod();
+        boolean isStaffOnlyOrderRoute =
+                ("GET".equalsIgnoreCase(method) && "/orders".equals(path)) ||
+                        ("PUT".equalsIgnoreCase(method) && path.startsWith("/orders/") && path.endsWith("/ship"));
+
+        if ((path.startsWith("/report") || path.startsWith("/api/audit") || isStaffOnlyOrderRoute)
+                && !"STAFF".equals(role)) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType("application/json");
             response.getWriter().write("{\"message\":\"Staff role required\"}");
