@@ -86,7 +86,7 @@ public class OrderService {
             int newQuantity = product.getQuantity() - quantity;
             product.setQuantity(newQuantity);
             if (newQuantity == 0) {
-                product.setStatus(ProductStatus.OUT_OF_STOCK);
+                product.setProductStatus(ProductStatus.OUT_OF_STOCK);
             }
             productRepository.save(product);
 
