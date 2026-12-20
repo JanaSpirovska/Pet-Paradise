@@ -2,6 +2,6 @@ package com.example.PetParadise.enums;
 
 public enum ProductStatus {
     AVAILABLE,
-    DELETED
+    DELETED,
     OUT_OF_STOCK
 }
