@@ -23,6 +23,13 @@ public class Appointment {
     @JoinColumn(name = "customerId")
     private Customer customer;
 
+<<<<<<< HEAD
+=======
+    @ManyToOne
+    @JoinColumn(name = "animal_id")
+    private Animal animal;
+
+>>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
     private LocalDateTime deletedAt;
 
     public Appointment() {
@@ -82,4 +89,28 @@ public class Appointment {
             this.customer.setId(customerId);
         }
     }
+<<<<<<< HEAD
+=======
+
+    public Animal getAnimal() {
+        return animal;
+    }
+
+    public void setAnimal(Animal animal) {
+        this.animal = animal;
+    }
+
+    public Long getAnimalId() {
+        return animal != null ? animal.getId() : null;
+    }
+
+    public void setAnimalId(Long animalId) {
+        if (animalId == null) {
+            this.animal = null;
+        } else {
+            this.animal = new Animal();
+            this.animal.setId(animalId);
+        }
+    }
+>>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
 }

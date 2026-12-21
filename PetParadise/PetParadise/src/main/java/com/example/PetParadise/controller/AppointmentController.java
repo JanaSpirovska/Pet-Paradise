@@ -37,11 +37,17 @@ public class AppointmentController {
     public ResponseEntity<Appointment> createAppointment(
             @RequestBody Appointment appointment,
             HttpServletRequest request) {
+<<<<<<< HEAD
         if (appointment.getCustomerId() == null) {
             Long customerId = (Long) request.getAttribute("customerId");
             appointment.setCustomerId(customerId);
         }
         return ResponseEntity.ok(appointmentService.createAppointment(appointment));
+=======
+        Long customerId = (Long) request.getAttribute("customerId");
+        String role = (String) request.getAttribute("role");
+        return ResponseEntity.ok(appointmentService.createAppointment(appointment, customerId, role));
+>>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
     }
 
     @GetMapping("/{id}")

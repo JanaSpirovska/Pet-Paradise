@@ -4,7 +4,10 @@ import com.example.PetParadise.entity.Customer;
 import com.example.PetParadise.entity.Order;
 import com.example.PetParadise.entity.OrderItem;
 import com.example.PetParadise.entity.Product;
+<<<<<<< HEAD
 import com.example.PetParadise.enums.ProductStatus;
+=======
+>>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
 import com.example.PetParadise.enums.ShippingStatus;
 import com.example.PetParadise.exception.ResourceNotFoundException;
 import com.example.PetParadise.repository.OrderRepository;
@@ -55,10 +58,13 @@ public class OrderService {
     // Create new order
     @Transactional
     public Order createOrder(Long userId, Map<Long, Integer> productQuantities) {
+<<<<<<< HEAD
         if (productQuantities == null || productQuantities.isEmpty()) {
             throw new IllegalArgumentException("Order must contain at least one product");
         }
 
+=======
+>>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
         Customer customer = customerRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
 
@@ -72,6 +78,7 @@ public class OrderService {
             Long productId = entry.getKey();
             Integer quantity = entry.getValue();
 
+<<<<<<< HEAD
             if (quantity == null || quantity <= 0) {
                 throw new IllegalArgumentException("Quantity must be greater than 0");
             }
@@ -90,6 +97,11 @@ public class OrderService {
             }
             productRepository.save(product);
 
+=======
+            Product product = productRepository.findById(productId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Product with ID " + productId + " not found"));
+
+>>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
             OrderItem orderItem = new OrderItem();
             orderItem.setProduct(product);
             orderItem.setQuantity(quantity);
@@ -166,6 +178,10 @@ public class OrderService {
 
     // Fetch orders by customer
     public Page<Order> getOrdersByCustomer(Long customerId, Pageable pageable) {
+<<<<<<< HEAD
         return orderRepository.findByCustomer_IdAndDeletedAtIsNull(customerId, pageable);
+=======
+        return orderRepository.findByCustomerIdAndDeletedAtIsNull(customerId, pageable);
+>>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
     }
 }
