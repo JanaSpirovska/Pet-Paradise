@@ -2,9 +2,6 @@ package com.example.PetParadise.enums;
 
 public enum PreferredSpecies {
     CAT,
-<<<<<<< HEAD
-    DOG
-=======
     DOG,
     RABBIT,
     HAMSTER,
@@ -19,5 +16,4 @@ public enum PreferredSpecies {
     LIZARD,
     SNAKE,
     FISH
->>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
 }

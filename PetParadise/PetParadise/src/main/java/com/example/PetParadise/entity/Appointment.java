@@ -23,13 +23,10 @@ public class Appointment {
     @JoinColumn(name = "customerId")
     private Customer customer;
 
-<<<<<<< HEAD
-=======
     @ManyToOne
     @JoinColumn(name = "animal_id")
     private Animal animal;
 
->>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
     private LocalDateTime deletedAt;
 
     public Appointment() {
@@ -89,8 +86,6 @@ public class Appointment {
             this.customer.setId(customerId);
         }
     }
-<<<<<<< HEAD
-=======
 
     public Animal getAnimal() {
         return animal;
@@ -112,5 +107,4 @@ public class Appointment {
             this.animal.setId(animalId);
         }
     }
->>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
 }

@@ -59,10 +59,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         try {
             Claims claims = jwtUtil.parseToken(authHeader.substring(7));
-<<<<<<< HEAD
-=======
             // Safely convert Integer or Long claim to Long
->>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
             Number rawId = claims.get("customerId", Number.class);
             Long customerId = rawId != null ? rawId.longValue() : null;
 
@@ -77,7 +74,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         // Enforce STAFF-only endpoints
         String role = (String) request.getAttribute("role");
-<<<<<<< HEAD
         String method = request.getMethod();
         boolean isStaffOnlyOrderRoute =
                 ("GET".equalsIgnoreCase(method) && "/orders".equals(path)) ||
@@ -85,9 +81,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         if ((path.startsWith("/report") || path.startsWith("/api/audit") || isStaffOnlyOrderRoute)
                 && !"STAFF".equals(role)) {
-=======
-        if ((path.startsWith("/report") || path.startsWith("/api/audit")) && !"STAFF".equals(role)) {
->>>>>>> f2a993b (Added health report feature as well as new species and meet and greet bookings)
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType("application/json");
             response.getWriter().write("{\"message\":\"Staff role required\"}");
