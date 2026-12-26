@@ -1,5 +1,7 @@
 package com.example.PetParadise.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.example.PetParadise.entity.Appointment;
 import com.example.PetParadise.service.AppointmentService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,7 +45,8 @@ public class AppointmentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Appointment> getAppointmentById(@PathVariable Long id) {
+    public ResponseEntity<Appointment> getAppointmentById(@PathVariable Long id, HttpServletRequest request) {
+        requireOwnerOrStaff(id, request);
         return ResponseEntity.ok(appointmentService.getAppointmentById(id));
     }
 
@@ -58,8 +61,19 @@ public class AppointmentController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Appointment> deleteAppointment(@PathVariable Long id) {
+    public ResponseEntity<Appointment> deleteAppointment(@PathVariable Long id, HttpServletRequest request) {
+        requireOwnerOrStaff(id, request);
         appointmentService.deleteAppointment(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private void requireOwnerOrStaff(Long appointmentId, HttpServletRequest request) {
+        if ("STAFF".equals(request.getAttribute("role"))) {
+            return;
+        }
+        Long ownerId = appointmentService.getAppointmentById(appointmentId).getCustomerId();
+        if (ownerId == null || !ownerId.equals(request.getAttribute("customerId"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only access your own appointments");
+        }
     }
 }

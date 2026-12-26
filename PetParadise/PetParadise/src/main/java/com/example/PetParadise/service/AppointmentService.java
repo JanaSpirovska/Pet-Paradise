@@ -108,7 +108,7 @@ public class AppointmentService {
 
         appointment.setTimeOfAppointment(newStart);
         appointment.setAppointmentType(newType);
-        if (updatedAppointment.getCustomerId() != null) {
+        if ("STAFF".equals(role) && updatedAppointment.getCustomerId() != null) {
             appointment.setCustomerId(updatedAppointment.getCustomerId());
         }
 
