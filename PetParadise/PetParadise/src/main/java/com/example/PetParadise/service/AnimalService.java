@@ -1,5 +1,9 @@
 package com.example.PetParadise.service;
 
+import com.example.PetParadise.entity.Adoption;
+import com.example.PetParadise.enums.AdoptionStatus;
+import com.example.PetParadise.repository.AdoptionRepository;
+import java.time.LocalDateTime;
 import com.example.PetParadise.entity.Animal;
 import com.example.PetParadise.enums.AnimalStatus;
 import com.example.PetParadise.exception.ConflictException;
@@ -19,6 +23,9 @@ public class AnimalService {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private AdoptionRepository adoptionRepository;
 
     public Page<Animal> getAllAnimals(Pageable pageable) {
         return animalRepository.findAll(pageable);
@@ -40,6 +47,7 @@ public class AnimalService {
         return saved;
     }
 
+    @Transactional
     public Animal updateAnimal(Long id, Animal updatedAnimal) {
 
         Animal animal = animalRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Animal not found!"));
@@ -47,6 +55,8 @@ public class AnimalService {
         if (animal.getStatus() != AnimalStatus.AVAILABLE) {
             throw new ConflictException("Cannot edit the animal information as the animal has already been adopted");
         }
+
+        boolean hasAdoptionRecord = animal.getAdoption() != null;
 
         animal.setAnimalName(updatedAnimal.getAnimalName());
         animal.setAge(updatedAnimal.getAge());
@@ -67,6 +77,11 @@ public class AnimalService {
 
         Animal saved = animalRepository.save(animal);
 
+        // The adoptions-by-breed report counts these records
+        if (saved.getStatus() == AnimalStatus.ADOPTED && !hasAdoptionRecord) {
+            recordAdoption(saved);
+        }
+
     auditLogService.log(
             "UPDATE",
             "ANIMAL",
@@ -74,6 +89,14 @@ public class AnimalService {
     );
 
         return saved;
+    }
+
+    private void recordAdoption(Animal animal) {
+        Adoption adoption = new Adoption();
+        adoption.setAnimal(animal);
+        adoption.setAdoptionDate(LocalDateTime.now());
+        adoption.setAdoptionStatus(AdoptionStatus.ADOPTED);
+        adoptionRepository.save(adoption);
     }
 
     @Transactional
