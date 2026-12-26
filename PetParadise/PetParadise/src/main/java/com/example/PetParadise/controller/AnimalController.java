@@ -1,5 +1,9 @@
 package com.example.PetParadise.controller;
 
+import com.example.PetParadise.enums.AnimalStatus;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.example.PetParadise.entity.Animal;
 import com.example.PetParadise.service.AnimalService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,11 +40,19 @@ public class AnimalController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Animal> updateAnimal(@PathVariable Long id, @RequestBody Animal updatedAnimal) {
+    public ResponseEntity<Animal> updateAnimal(@PathVariable Long id, @RequestBody Animal updatedAnimal,
+                                               HttpServletRequest request) {
 
-        Animal editedAnimal = animalService.updateAnimal(id, updatedAnimal);
+        if ("STAFF".equals(request.getAttribute("role"))) {
+            return ResponseEntity.ok(animalService.updateAnimal(id, updatedAnimal));
+        }
 
-        return ResponseEntity.ok(editedAnimal);
+        // Adopters may adopt, but not edit the animal's details
+        if (updatedAnimal.getStatus() != AnimalStatus.ADOPTED) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Staff role required");
+        }
+
+        return ResponseEntity.ok(animalService.markAsAdopted(id));
     }
 
     @DeleteMapping("/{id}")

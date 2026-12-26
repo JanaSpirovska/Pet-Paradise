@@ -99,22 +99,27 @@ public class AnimalService {
         adoptionRepository.save(adoption);
     }
 
+    /** The only change an adopter may make to an animal. */
     @Transactional
     public Animal markAsAdopted(Long id) {
         Animal animal = animalRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Animal not found!"));
 
-        animal.setStatus(AnimalStatus.ADOPTED);
+        if (animal.getStatus() != AnimalStatus.AVAILABLE) {
+            throw new ConflictException("This animal is no longer available for adoption");
+        }
 
+        boolean hasAdoptionRecord = animal.getAdoption() != null;
+        animal.setStatus(AnimalStatus.ADOPTED);
         Animal saved = animalRepository.save(animal);
 
-        auditLogService.log(
-                "MARK_AS_ADOPTED",
-                "ANIMAL",
-                saved.getId()
-        );
+        if (!hasAdoptionRecord) {
+            recordAdoption(saved);
+        }
+
+        auditLogService.log("UPDATE", "ANIMAL", saved.getId());
 
         return saved;
-}
+    }
 
 @Transactional
 public void deleteAnimal(Long id) {
