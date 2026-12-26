@@ -27,9 +27,7 @@ public class AuthController {
         if (customerRepository.findByEmailAndDeletedAtIsNull(newCustomer.getEmail()).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "Email already registered"));
         }
-        if (newCustomer.getRole() == null) {
-            newCustomer.setRole(Role.ADOPTER);
-        }
+        newCustomer.setRole(Role.ADOPTER);
         Customer saved = customerRepository.save(newCustomer);
         String token = jwtUtil.generateToken(saved.getId(), saved.getEmail(), saved.getRole().name());
 
