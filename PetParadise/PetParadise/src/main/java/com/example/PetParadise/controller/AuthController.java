@@ -7,6 +7,7 @@ import com.example.PetParadise.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -22,11 +23,18 @@ public class AuthController {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Customer newCustomer) {
         if (customerRepository.findByEmailAndDeletedAtIsNull(newCustomer.getEmail()).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "Email already registered"));
         }
+        if (newCustomer.getPassword() == null || newCustomer.getPassword().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Password is required"));
+        }
+        newCustomer.setPassword(passwordEncoder.encode(newCustomer.getPassword()));
         newCustomer.setRole(Role.ADOPTER);
         Customer saved = customerRepository.save(newCustomer);
         String token = jwtUtil.generateToken(saved.getId(), saved.getEmail(), saved.getRole().name());
@@ -45,7 +53,7 @@ public class AuthController {
         String password = credentials.get("password");
 
         Optional<Customer> found = customerRepository.findByEmailAndDeletedAtIsNull(email);
-        if (found.isEmpty() || found.get().getPassword() == null || !found.get().getPassword().equals(password)) {
+        if (password == null || found.isEmpty() || !passwordEncoder.matches(password, found.get().getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Invalid email or password"));
         }
 

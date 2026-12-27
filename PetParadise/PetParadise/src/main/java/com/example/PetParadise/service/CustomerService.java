@@ -7,6 +7,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,6 +18,9 @@ public class CustomerService {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     public Page<Customer> getAllCustomers(Pageable pageable) {
         return customerRepository.findByDeletedAtIsNull(pageable);
@@ -34,6 +38,10 @@ public class CustomerService {
 
 
     public Customer createCustomer(Customer customer) {
+
+        if (customer.getPassword() != null) {
+            customer.setPassword(passwordEncoder.encode(customer.getPassword()));
+        }
 
         Customer saved = customerRepository.save(customer);
 

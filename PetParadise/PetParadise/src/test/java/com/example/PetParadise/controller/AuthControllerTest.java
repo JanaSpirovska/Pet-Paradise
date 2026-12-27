@@ -8,8 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Map;
 import java.util.Optional;
@@ -27,6 +30,9 @@ class AuthControllerTest {
     @Mock
     private JwtUtil jwtUtil;
 
+    @Spy
+    private PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(4);
+
     @InjectMocks
     private AuthController authController;
 
@@ -35,6 +41,7 @@ class AuthControllerTest {
         Customer request = new Customer();
         request.setName("New Customer");
         request.setEmail("new@example.com");
+        request.setPassword("secret123");
         request.setRole(Role.STAFF);
 
         when(customerRepository.findByEmailAndDeletedAtIsNull(request.getEmail()))
