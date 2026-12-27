@@ -64,6 +64,11 @@ class ProductAndAnimalRulesTest {
                 "{\"animalName\":\"Luna\",\"species\":\"CAT\",\"breed\":\"Siamese\",\"age\":" + age + "}");
     }
 
+    private ResultActions editAnimalAge(int age) throws Exception {
+        return sendAsStaff(HttpMethod.PUT, "/animals/1",
+                "{\"animalName\":\"Max\",\"species\":\"DOG\",\"breed\":\"Labrador\",\"age\":" + age + "}");
+    }
+
     @Test
     void staffCanRestockASoldOutProduct() throws Exception {
         setStock(0, ProductStatus.OUT_OF_STOCK);
@@ -100,5 +105,12 @@ class ProductAndAnimalRulesTest {
     void anAnimalCannotHaveANegativeAge() throws Exception {
         createAnimal(-3).andExpect(status().isBadRequest());
         createAnimal(0).andExpect(status().isOk());
+    }
+
+    @Test
+    void editingCannotMakeAgeOrStockNegative() throws Exception {
+        editAnimalAge(-1).andExpect(status().isBadRequest());
+        editAnimalAge(4).andExpect(status().isOk()).andExpect(jsonPath("$.age").value(4));
+        updateStock(-1).andExpect(status().isBadRequest());
     }
 }

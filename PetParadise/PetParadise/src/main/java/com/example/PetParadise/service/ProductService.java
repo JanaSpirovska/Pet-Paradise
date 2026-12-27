@@ -10,7 +10,9 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProductService {
@@ -51,6 +53,10 @@ public class ProductService {
 
         if (product.getProductStatus() == ProductStatus.DELETED) {
             throw new ConflictException("Cannot edit product which is already deleted!");
+        }
+
+        if (updatedProduct.getQuantity() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Number of items in stock must not be negative!");
         }
 
         product.setName(updatedProduct.getName());
