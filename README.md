@@ -1,10 +1,10 @@
 # PetParadise — Adoption, Care & Supply Studio (Backend API)
 
-A Spring Boot REST API powering **PetParadise**, a full-stack pet adoption, veterinary/grooming appointment scheduling, and pet supply e-commerce platform. Built with Java, Spring Boot, Spring Security (JWT), Spring Data JPA, and Swagger/OpenAPI.
+A Spring Boot REST API powering **PetParadise**, a full-stack pet adoption, veterinary/grooming appointment scheduling, and pet supply e-commerce platform. Built with Java, Spring Boot, JWT authentication, Spring Data JPA, and Swagger/OpenAPI.
 
 - **Backend Repository:** [JanaSpirovska/Pet-Paradise](https://github.com/JanaSpirovska/Pet-Paradise)
-- **Live API Base URL (Render):** `https://<your-render-service>.onrender.com`
-- **Swagger UI Documentation:** `https://<your-render-service>.onrender.com/swagger-ui/index.html`
+- **Live API Base URL (Render):** https://pet-paradise-api-x59z.onrender.com
+- **Swagger UI Documentation:** https://pet-paradise-api-x59z.onrender.com/swagger-ui/index.html
 
 ---
 
@@ -12,13 +12,15 @@ A Spring Boot REST API powering **PetParadise**, a full-stack pet adoption, vete
 
 - **JWT Authentication & Role-Based Access Control (RBAC):**
   - Stateless authentication via `/api/auth/register` and `/api/auth/login` issuing `Bearer` JWT tokens.
+  - Passwords are stored as BCrypt hashes. Older plain-text passwords are hashed when the server starts.
   - Distinct **`ADOPTER`** and **`STAFF`** roles enforced across endpoints.
 - **Pet Catalog & Adoption Management (`/animals` & `/api/adoptions`):**
   - Paginated animal browsing (`GET /animals/animals`), profile lookups (`GET /animals/{id}`), staff pet creation (`POST /animals/animals`), status updates (`PUT /animals/{id}`), and soft deletion (`DELETE /animals/{id}`).
   - **Lifestyle Pet Matcher (`POST /api/adoptions/matches`):** Matches adopters with compatible pets based on housing (`hasYard`), family (`hasKids`), activity level (`LOW` / `MEDIUM` / `HIGH`), and preferred species. Supported preferences include cats, dogs, rabbits, hamsters, guinea pigs, chinchillas, parrots, ferrets, hedgehogs, rats, mice, turtles, lizards, snakes, and fish.
 - **Conflict-Free Appointment Calendar (`/appointments`):**
   - Supports `VET` (45-minute), `GROOMING` (90-minute), and `MEET_AND_GREET` (30-minute) appointments with server-side interval overlap validation (`409 Conflict` on double-booked slots).
-  - Adopters book meet-and-greets for a specific available animal. The appointment must be in the future and start between 09:00 and 16:00.
+  - Appointments must be in the future and fit between 09:00 and 17:00 (`400 Bad Request` otherwise).
+  - Adopters book meet-and-greets for a specific available animal.
   - Adopters can view and reschedule their own appointments; staff can view and reschedule all appointments. Appointments can also be cancelled.
 - **Pet Health Records (`/animals/{animalId}/health-records`):**
   - Authenticated users can view an animal's care history. Staff can add vaccination, checkup, treatment, medication, or other records, with an optional next-due date.
@@ -34,8 +36,8 @@ A Spring Boot REST API powering **PetParadise**, a full-stack pet adoption, vete
 ## Tech Stack
 
 - **Language & Framework:** Java 17+, Spring Boot 3.x
-- **Security:** Spring Security, JSON Web Tokens (JWT)
-- **Persistence:** Spring Data JPA / Hibernate, PostgreSQL (Production on Render) / H2 (Local/Test)
+- **Security:** JSON Web Tokens (JWT) with a custom filter, BCrypt password hashing (`spring-security-crypto`)
+- **Persistence:** Spring Data JPA / Hibernate, PostgreSQL (Production on Neon) / H2 (Local/Test)
 - **Documentation & Validation:** Springdoc OpenAPI (Swagger UI), Jakarta Bean Validation
 - **Deployment:** Docker & Render Web Service
 
@@ -45,7 +47,7 @@ A Spring Boot REST API powering **PetParadise**, a full-stack pet adoption, vete
 
 | Domain | Method & Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| **Auth** | `POST /api/auth/register` | Public | Register a new `ADOPTER` or `STAFF` account |
+| **Auth** | `POST /api/auth/register` | Public | Register a new `ADOPTER` account |
 | **Auth** | `POST /api/auth/login` | Public | Authenticate and receive JWT + `customerId` |
 | **Animals** | `GET /animals/animals` | Authenticated | Paginated list of available and adopted pets |
 | **Animals** | `GET /animals/{id}` | Authenticated | Retrieve detailed profile for a single pet |
