@@ -59,6 +59,11 @@ class ProductAndAnimalRulesTest {
                         + ",\"quantity\":3,\"productStatus\":\"AVAILABLE\"}");
     }
 
+    private ResultActions createAnimal(int age) throws Exception {
+        return sendAsStaff(HttpMethod.POST, "/animals/animals",
+                "{\"animalName\":\"Luna\",\"species\":\"CAT\",\"breed\":\"Siamese\",\"age\":" + age + "}");
+    }
+
     @Test
     void staffCanRestockASoldOutProduct() throws Exception {
         setStock(0, ProductStatus.OUT_OF_STOCK);
@@ -89,5 +94,11 @@ class ProductAndAnimalRulesTest {
     void aProductNeedsAPositivePrice() throws Exception {
         createProduct("-5").andExpect(status().isBadRequest());
         createProduct("5").andExpect(status().isOk());
+    }
+
+    @Test
+    void anAnimalCannotHaveANegativeAge() throws Exception {
+        createAnimal(-3).andExpect(status().isBadRequest());
+        createAnimal(0).andExpect(status().isOk());
     }
 }

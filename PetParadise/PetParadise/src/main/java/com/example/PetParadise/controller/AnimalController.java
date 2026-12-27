@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import com.example.PetParadise.entity.Animal;
 import com.example.PetParadise.service.AnimalService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,7 +31,7 @@ public class AnimalController {
     }
 
     @PostMapping("/animals")
-    public ResponseEntity<Animal> createAnimal(@RequestBody Animal animal) {
+    public ResponseEntity<Animal> createAnimal(@Valid @RequestBody Animal animal) {
         return ResponseEntity.ok(animalService.createAnimal(animal));
     }
 

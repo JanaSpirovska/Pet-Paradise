@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 
 @Entity
 public class Animal {
@@ -24,6 +25,7 @@ public class Animal {
     private String animalName;
 
     @NotNull(message = "The age of the animal must not be null!")
+    @PositiveOrZero(message = "The age of the animal must not be negative!")
     private int age;
 
     @NotNull(message = "The animal gender must not be null!")
