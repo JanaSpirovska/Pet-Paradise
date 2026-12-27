@@ -1,0 +1,81 @@
+package com.example.PetParadise.controller;
+
+import com.example.PetParadise.entity.Product;
+import com.example.PetParadise.enums.ProductStatus;
+import com.example.PetParadise.repository.ProductRepository;
+import com.example.PetParadise.security.JwtUtil;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Runs against the seeded in-memory database; every change is undone after each test. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class ProductAndAnimalRulesTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    private ResultActions sendAsStaff(HttpMethod method, String url, String json) throws Exception {
+        String token = jwtUtil.generateToken(1L, "staff@petparadise.com", "STAFF");
+        return mockMvc.perform(request(method, url)
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
+    private void setStock(int quantity, ProductStatus status) {
+        Product product = productRepository.findById(1L).orElseThrow();
+        product.setQuantity(quantity);
+        product.setProductStatus(status);
+        productRepository.saveAndFlush(product);
+    }
+
+    private ResultActions updateStock(int quantity) throws Exception {
+        return sendAsStaff(HttpMethod.PUT, "/products/1",
+                "{\"name\":\"Kibble\",\"description\":\"Dry food\",\"category\":\"FOOD\",\"price\":10,\"quantity\":" + quantity + "}");
+    }
+
+    @Test
+    void staffCanRestockASoldOutProduct() throws Exception {
+        setStock(0, ProductStatus.OUT_OF_STOCK);
+
+        updateStock(1)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.quantity").value(1))
+                .andExpect(jsonPath("$.productStatus").value("AVAILABLE"));
+    }
+
+    @Test
+    void removingTheLastItemMarksTheProductOutOfStock() throws Exception {
+        setStock(1, ProductStatus.AVAILABLE);
+
+        updateStock(0)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.productStatus").value("OUT_OF_STOCK"));
+    }
+
+    @Test
+    void aDeletedProductStillCannotBeEdited() throws Exception {
+        setStock(1, ProductStatus.DELETED);
+
+        updateStock(2).andExpect(status().isConflict());
+    }
+}

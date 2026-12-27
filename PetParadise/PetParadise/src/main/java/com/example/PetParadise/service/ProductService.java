@@ -49,7 +49,7 @@ public class ProductService {
 
         Product product = getProductById(id);
 
-        if (product.getProductStatus() != ProductStatus.AVAILABLE) {
+        if (product.getProductStatus() == ProductStatus.DELETED) {
             throw new ConflictException("Cannot edit product which is already deleted!");
         }
 
@@ -57,6 +57,8 @@ public class ProductService {
         product.setDescription(updatedProduct.getDescription());
         product.setCategory(updatedProduct.getCategory());
         product.setQuantity(updatedProduct.getQuantity());
+        // Restocking a sold-out product makes it available again
+        product.setProductStatus(product.getQuantity() > 0 ? ProductStatus.AVAILABLE : ProductStatus.OUT_OF_STOCK);
 
         Product saved = productRepository.save(product);
 
