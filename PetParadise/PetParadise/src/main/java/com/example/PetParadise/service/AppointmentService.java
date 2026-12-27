@@ -16,11 +16,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
 public class AppointmentService {
+
+    private static final LocalTime OPENING_TIME = LocalTime.of(9, 0);
+    private static final LocalTime CLOSING_TIME = LocalTime.of(17, 0);
 
     @Autowired
     private AppointmentRepository appointmentRepository;
@@ -55,16 +60,6 @@ public class AppointmentService {
             if (appointment.getAnimalId() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "An animal is required for a meet-and-greet.");
             }
-            if (!appointment.getTimeOfAppointment().isAfter(LocalDateTime.now())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Meet-and-greet bookings must be in the future.");
-            }
-            int hour = appointment.getTimeOfAppointment().getHour();
-            if (hour < 9 || hour > 16) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Meet-and-greet bookings must start between 9:00 and 16:00."
-                );
-            }
             Animal animal = animalRepository.findById(appointment.getAnimalId())
                     .orElseThrow(() -> new ResourceNotFoundException("Animal not found!"));
             if (animal.getStatus() != AnimalStatus.AVAILABLE) {
@@ -76,6 +71,7 @@ public class AppointmentService {
             appointment.setCustomerId(requesterId);
         }
 
+        validateBookableTime(appointment.getTimeOfAppointment(), appointment.getAppointmentType());
         validateNoOverlap(appointment.getTimeOfAppointment(), appointment.getAppointmentType(), null);
         Appointment saved = appointmentRepository.save(appointment);
         auditLogService.log("CREATE", "APPOINTMENT", saved.getId());
@@ -104,6 +100,10 @@ public class AppointmentService {
             throw new ConflictException("A meet-and-greet appointment must be linked to an animal.");
         }
 
+        // An appointment that keeps its time and type can still be edited after it has started
+        if (!newStart.equals(appointment.getTimeOfAppointment()) || newType != appointment.getAppointmentType()) {
+            validateBookableTime(newStart, newType);
+        }
         validateNoOverlap(newStart, newType, id);
 
         appointment.setTimeOfAppointment(newStart);
@@ -115,6 +115,17 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(appointment);
         auditLogService.log("UPDATE", "APPOINTMENT", saved.getId());
         return saved;
+    }
+
+    private void validateBookableTime(LocalDateTime start, AppointmentType type) {
+        if (!start.isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Appointments must be in the future.");
+        }
+        LocalDate day = start.toLocalDate();
+        LocalDateTime end = start.plusMinutes(getDurationMinutes(type));
+        if (start.isBefore(day.atTime(OPENING_TIME)) || end.isAfter(day.atTime(CLOSING_TIME))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Appointments must fit between 9:00 and 17:00.");
+        }
     }
 
     private void validateNoOverlap(LocalDateTime proposedStart, AppointmentType type, Long excludeId) {
