@@ -5,6 +5,7 @@ import com.example.PetParadise.enums.ProductStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -30,6 +31,7 @@ public class Product {
     private Category category;
 
     @NotNull(message = "Product price cannot be null!")
+    @Positive(message = "Product price must be greater than zero!")
     private BigDecimal price;
 
     @PositiveOrZero(message = "Number of items in stock must be zero or greater than zero!")

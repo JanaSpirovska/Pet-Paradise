@@ -53,6 +53,12 @@ class ProductAndAnimalRulesTest {
                 "{\"name\":\"Kibble\",\"description\":\"Dry food\",\"category\":\"FOOD\",\"price\":10,\"quantity\":" + quantity + "}");
     }
 
+    private ResultActions createProduct(String price) throws Exception {
+        return sendAsStaff(HttpMethod.POST, "/products/products",
+                "{\"name\":\"Rope\",\"description\":\"Strong\",\"category\":\"TOY\",\"price\":" + price
+                        + ",\"quantity\":3,\"productStatus\":\"AVAILABLE\"}");
+    }
+
     @Test
     void staffCanRestockASoldOutProduct() throws Exception {
         setStock(0, ProductStatus.OUT_OF_STOCK);
@@ -77,5 +83,11 @@ class ProductAndAnimalRulesTest {
         setStock(1, ProductStatus.DELETED);
 
         updateStock(2).andExpect(status().isConflict());
+    }
+
+    @Test
+    void aProductNeedsAPositivePrice() throws Exception {
+        createProduct("-5").andExpect(status().isBadRequest());
+        createProduct("5").andExpect(status().isOk());
     }
 }
