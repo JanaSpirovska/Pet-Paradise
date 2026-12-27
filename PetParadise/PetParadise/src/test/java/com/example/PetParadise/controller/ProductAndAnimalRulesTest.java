@@ -108,6 +108,14 @@ class ProductAndAnimalRulesTest {
     }
 
     @Test
+    void missingItemsAreNotFound() throws Exception {
+        sendAsStaff(HttpMethod.GET, "/animals/999999", "").andExpect(status().isNotFound());
+        sendAsStaff(HttpMethod.GET, "/products/999999", "").andExpect(status().isNotFound());
+        sendAsStaff(HttpMethod.GET, "/appointments/999999", "").andExpect(status().isNotFound());
+        sendAsStaff(HttpMethod.GET, "/customers/999999", "").andExpect(status().isNotFound());
+    }
+
+    @Test
     void editingCannotMakeAgeOrStockNegative() throws Exception {
         editAnimalAge(-1).andExpect(status().isBadRequest());
         editAnimalAge(4).andExpect(status().isOk()).andExpect(jsonPath("$.age").value(4));
